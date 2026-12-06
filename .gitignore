@@ -1,0 +1,11 @@
+target/
+data/
+*.log
+.idea/
+*.iml
+nbproject/
+nbactions.xml
+nb-configuration.xml
+.vscode/
+.env
+.DS_Store

@@ -1,0 +1,50 @@
+### Base URL - change to the deployed URL to test the live app
+@base = http://localhost:8080
+
+### App info
+GET {{base}}/api/info
+
+### List our products
+GET {{base}}/api/products
+
+### Search by name
+GET {{base}}/api/products?name=router
+
+### One product
+GET {{base}}/api/products/1
+
+### Create
+POST {{base}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Laptop Stand",
+  "description": "Aluminium, adjustable height",
+  "price": 89.99,
+  "category": "Accessories",
+  "stock": 15
+}
+
+### Update
+PUT {{base}}/api/products/1
+Content-Type: application/json
+
+{
+  "name": "Wireless Mouse Pro",
+  "description": "Ergonomic 2.4 GHz mouse, 3200 DPI",
+  "price": 79.99,
+  "category": "Accessories",
+  "stock": 20
+}
+
+### Delete
+DELETE {{base}}/api/products/6
+
+### Validation error (400)
+POST {{base}}/api/products
+Content-Type: application/json
+
+{ "name": "", "price": -5, "stock": 1 }
+
+### Partner products (our backend calls the partner API)
+GET {{base}}/api/external-products
