@@ -5,7 +5,6 @@
 
 const $ = (id) => document.getElementById(id);
 
-const money = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' });
 
 // Escape text before putting it into HTML (protects against script injection)
 function esc(value) {
@@ -17,9 +16,15 @@ function esc(value) {
         .replaceAll("'", '&#39;');
 }
 
-function formatPrice(price) {
+// Shows the price in the product's own currency (ours: PLN, partner's may be EUR)
+function formatPrice(price, currency) {
     const n = Number(price);
-    return Number.isFinite(n) ? money.format(n) : '—';
+    if (!Number.isFinite(n)) return '—';
+    try {
+        return new Intl.NumberFormat('pl-PL', { style: 'currency', currency: currency || 'PLN' }).format(n);
+    } catch (e) {
+        return n.toFixed(2) + ' ' + esc(currency || '');
+    }
 }
 
 // ---------------- App info ----------------
@@ -44,7 +49,8 @@ async function loadLocal() {
     try {
         const res = await fetch(url);
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        localProducts = await res.json();
+        const data = await res.json();
+        localProducts = data.products || [];   // shared format: { "products": [...] }
         renderLocal();
     } catch (e) {
         $('localBody').innerHTML = `<tr><td colspan="7" class="muted">Could not load products: ${esc(e.message)}</td></tr>`;
@@ -62,7 +68,7 @@ function renderLocal() {
             <td><strong>${esc(p.name)}</strong></td>
             <td>${esc(p.description)}</td>
             <td>${esc(p.category)}</td>
-            <td class="num">${formatPrice(p.price)}</td>
+            <td class="num">${formatPrice(p.price, p.currency)}</td>
             <td class="num">${esc(p.stock)}</td>
             <td class="actions">
                 <button class="secondary small" data-edit="${esc(p.id)}">Edit</button>
@@ -180,7 +186,7 @@ function renderExternal(products) {
             <td><strong>${esc(p.name)}</strong></td>
             <td>${esc(p.description)}</td>
             <td>${esc(p.category)}</td>
-            <td class="num">${formatPrice(p.price)}</td>
+            <td class="num">${formatPrice(p.price, p.currency)}</td>
             <td class="num">${esc(p.stock ?? '—')}</td>
         </tr>`).join('');
 }
