@@ -6,9 +6,9 @@ Practical Assignment – **Cross-Application REST API Integration** (Team Projec
 |---|---|
 | **Student** | Mohamed Ayad – ID **73180** |
 | **Partner** | Assil Sediri – ID **73476** |
-| **My deployed application** | https://YOUR-APP.onrender.com ⚠️ *replace after deployment* |
-| **Partner's deployed application** | https://PARTNER-APP-URL ⚠️ *replace* |
-| **Partner's GitHub repository** | https://github.com/PARTNER/REPO ⚠️ *replace* |
+| **My deployed application** | https://vistula-marketplace-73180.onrender.com |
+| **Partner's deployed application** | https://marketlink-empire-files.amusedacorn32.chatgpt.site |
+| **Partner's GitHub repository** | https://github.com/Assil-sediri-73476/marketlink-73476 |
 
 ---
 
@@ -39,9 +39,9 @@ flowchart LR
         A -->|JPA / SQL| ADB
     end
 
-    subgraph B_SYS["Application B — Partner 73476"]
-        B["Partner app<br/>web page + REST API<br/>/api/products"]
-        BDB[("Partner's<br/>own database")]
+    subgraph B_SYS["Application B — Assil 73476 (Sites)"]
+        B["MarketLink — Assil 73476<br/>TypeScript, Cloudflare Workers<br/>/api/products"]
+        BDB[("Cloudflare D1<br/>(SQLite)")]
         B -->|SQL| BDB
     end
 
@@ -78,11 +78,11 @@ src/main/resources/
 
 ## 3. REST API documentation
 
-Base URL: `https://YOUR-APP.onrender.com` (locally `http://localhost:8080`)
+Base URL: `https://vistula-marketplace-73180.onrender.com` (locally `http://localhost:8080`)
 
 | Method | Endpoint | Description | Success | Errors |
 |---|---|---|---|---|
-| GET | `/api/products` | List all our products (`?name=` filter optional) | 200 | |
+| GET | `/api/products` | List all our products as `{"products": [...]}` (`?name=` filter optional) | 200 | |
 | GET | `/api/products/{id}` | One product | 200 | 404 |
 | POST | `/api/products` | Create a product | 201 | 400 |
 | PUT | `/api/products/{id}` | Update a product | 200 | 400, 404 |
@@ -92,33 +92,36 @@ Base URL: `https://YOUR-APP.onrender.com` (locally `http://localhost:8080`)
 
 ### GET /api/products
 ```bash
-curl https://YOUR-APP.onrender.com/api/products
+curl https://vistula-marketplace-73180.onrender.com/api/products
 ```
 ```json
-[
-  { "id": 1, "name": "Wireless Mouse", "description": "Ergonomic 2.4 GHz mouse, 1600 DPI", "price": 59.99, "category": "Accessories", "stock": 25 },
-  { "id": 2, "name": "Mechanical Keyboard", "description": "TKL keyboard with brown switches", "price": 249.00, "category": "Accessories", "stock": 12 }
-]
+{
+  "products": [
+    { "id": "1", "name": "Wireless Mouse", "description": "Ergonomic 2.4 GHz mouse, 1600 DPI", "price": 59.99, "currency": "PLN", "stock": 25, "category": "Accessories", "updatedAt": "2026-12-06T15:00:00Z" },
+    { "id": "2", "name": "Mechanical Keyboard", "description": "TKL keyboard with brown switches", "price": 249.00, "currency": "PLN", "stock": 12, "category": "Accessories", "updatedAt": "2026-12-06T15:00:00Z" }
+  ]
+}
 ```
+This is the shared format agreed with the partner (see [API_CONTRACT.md](API_CONTRACT.md)).
 
 ### GET /api/products/{id}
 ```bash
-curl https://YOUR-APP.onrender.com/api/products/1
+curl https://vistula-marketplace-73180.onrender.com/api/products/1
 ```
 ```json
-{ "id": 1, "name": "Wireless Mouse", "description": "Ergonomic 2.4 GHz mouse, 1600 DPI", "price": 59.99, "category": "Accessories", "stock": 25 }
+{ "id": "1", "name": "Wireless Mouse", "description": "Ergonomic 2.4 GHz mouse, 1600 DPI", "price": 59.99, "currency": "PLN", "stock": 25, "category": "Accessories", "updatedAt": "2026-12-06T15:00:00Z" }
 ```
 Not found → `404`.
 
 ### POST /api/products
 ```bash
-curl -X POST https://YOUR-APP.onrender.com/api/products \
+curl -X POST https://vistula-marketplace-73180.onrender.com/api/products \
   -H "Content-Type: application/json" \
   -d '{"name":"Laptop Stand","description":"Aluminium, adjustable","price":89.99,"category":"Accessories","stock":15}'
 ```
 `201 Created` (header `Location: /api/products/6`):
 ```json
-{ "id": 6, "name": "Laptop Stand", "description": "Aluminium, adjustable", "price": 89.99, "category": "Accessories", "stock": 15 }
+{ "id": "6", "name": "Laptop Stand", "description": "Aluminium, adjustable", "price": 89.99, "currency": "PLN", "stock": 15, "category": "Accessories", "updatedAt": "2026-12-06T15:05:00Z" }
 ```
 Invalid data → `400 Bad Request`:
 ```json
@@ -127,17 +130,17 @@ Invalid data → `400 Bad Request`:
 
 ### PUT /api/products/{id}
 ```bash
-curl -X PUT https://YOUR-APP.onrender.com/api/products/1 \
+curl -X PUT https://vistula-marketplace-73180.onrender.com/api/products/1 \
   -H "Content-Type: application/json" \
   -d '{"name":"Wireless Mouse Pro","description":"3200 DPI","price":79.99,"category":"Accessories","stock":20}'
 ```
 ```json
-{ "id": 1, "name": "Wireless Mouse Pro", "description": "3200 DPI", "price": 79.99, "category": "Accessories", "stock": 20 }
+{ "id": "1", "name": "Wireless Mouse Pro", "description": "3200 DPI", "price": 79.99, "currency": "PLN", "stock": 20, "category": "Accessories", "updatedAt": "2026-12-06T15:10:00Z" }
 ```
 
 ### DELETE /api/products/{id}
 ```bash
-curl -X DELETE https://YOUR-APP.onrender.com/api/products/6
+curl -X DELETE https://vistula-marketplace-73180.onrender.com/api/products/6
 ```
 `204 No Content` (or `404` if the id does not exist).
 
@@ -153,7 +156,7 @@ Partner available:
   "fetchedAt": "2026-12-06T12:00:00Z",
   "message": "Live data from Assil's Shop.",
   "products": [
-    { "id": "1", "name": "Office Chair", "description": "Mesh back", "price": 549.0, "category": "Furniture", "stock": 4 }
+    { "id": "173c12ae-3695-4e6e-89bf-5575f9be8c16", "name": "Studio Wireless Headphones", "description": "Comfortable over-ear headphones...", "price": 79.9, "currency": "EUR", "stock": 18, "category": "Audio", "updatedAt": "2026-12-06T14:27:04.601Z" }
   ]
 }
 ```
@@ -177,7 +180,7 @@ Partner down (no data yet):
 ### GET /api/info
 ```json
 { "application": "Mohamed's Tech Store", "studentId": "73180", "partner": "Assil's Shop",
-  "partnerApi": "https://PARTNER-APP-URL", "status": "UP" }
+  "partnerApi": "https://marketlink-empire-files.amusedacorn32.chatgpt.site", "status": "UP" }
 ```
 
 More examples are in [`api-tests.http`](api-tests.http).
@@ -191,7 +194,7 @@ More examples are in [`api-tests.http`](api-tests.http).
 
 | Variable | Example | Default |
 |---|---|---|
-| `PARTNER_API_URL` | `https://partner-app.onrender.com` | *(empty = not configured)* |
+| `PARTNER_API_URL` | `https://marketlink-empire-files.amusedacorn32.chatgpt.site` | *(empty = not configured)* |
 | `PARTNER_NAME` | `Assil's Shop` | `Partner Supplier` |
 | `PARTNER_PRODUCTS_PATH` | `/api/products` | `/api/products` |
 | `DATABASE_URL` | `jdbc:postgresql://aws-0-eu-central-1.pooler.supabase.com:5432/postgres?sslmode=require` | local H2 file |
@@ -214,14 +217,14 @@ Open http://localhost:8080. Without `DATABASE_URL` the app uses a local H2 datab
 
 To also show partner products locally (Windows PowerShell):
 ```powershell
-$env:PARTNER_API_URL="https://PARTNER-APP-URL"; $env:PARTNER_NAME="Assil's Shop"; mvn spring-boot:run
+$env:PARTNER_API_URL="https://marketlink-empire-files.amusedacorn32.chatgpt.site"; $env:PARTNER_NAME="Assil's Shop"; mvn spring-boot:run
 ```
 In **NetBeans**: open the folder as a Maven project → right-click the project → **Run**.
 
 With Docker:
 ```bash
 docker build -t marketplace .
-docker run -p 8080:8080 -e PARTNER_API_URL=https://PARTNER-APP-URL marketplace
+docker run -p 8080:8080 -e PARTNER_API_URL=https://marketlink-empire-files.amusedacorn32.chatgpt.site marketplace
 ```
 
 Run tests: `mvn test`

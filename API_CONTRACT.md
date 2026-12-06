@@ -1,53 +1,58 @@
-# Shared API contract (Mohamed 73180 ↔ partner)
+# Shared API contract (Mohamed 73180 ↔ Assil 73476)
 
 Both applications expose **the same endpoint with the same JSON format**, so each one can read the other's products.
-Each app can use any technology (Java, Python, Node...) as long as it follows this contract.
+Mohamed's app is Java / Spring Boot; Assil's app is TypeScript / Cloudflare Workers. The contract is what connects them.
 
-## Endpoint every app must expose
+| | Mohamed 73180 | Assil 73476 |
+|---|---|---|
+| Product API | https://vistula-marketplace-73180.onrender.com/api/products | https://marketlink-empire-files.amusedacorn32.chatgpt.site/api/products |
+
+## Endpoint every app exposes
 
 ```
 GET {APP_URL}/api/products
 ```
 
-- Public (no login, no API key)
-- Response: `200 OK`, `Content-Type: application/json`
-- Body: **a JSON array** of products
+- Public (no login, no token)
+- `200 OK`, `Content-Type: application/json`
+- Body: an object with a `products` array (empty array when there are no products)
+- Only the app's **own** products (never the partner's), at most 500
 
-## Product JSON
+## JSON format
 
 ```json
-[
-  {
-    "id": 1,
-    "name": "Wireless Mouse",
-    "description": "Ergonomic 2.4 GHz mouse, 1600 DPI",
-    "price": 59.99,
-    "category": "Accessories",
-    "stock": 25
-  }
-]
+{
+  "products": [
+    {
+      "id": "1",
+      "name": "Wireless Mouse",
+      "description": "Ergonomic 2.4 GHz mouse, 1600 DPI",
+      "price": 59.99,
+      "currency": "PLN",
+      "stock": 25,
+      "category": "Accessories",
+      "updatedAt": "2026-12-06T15:00:00Z"
+    }
+  ]
+}
 ```
 
-| Field         | Type              | Required | Notes                          |
-|---------------|-------------------|----------|--------------------------------|
-| `id`          | number or string  | yes      | unique in the owner's database |
-| `name`        | string            | yes      | max 100 characters             |
-| `description` | string            | no       | max 500 characters             |
-| `price`       | number            | yes      | in PLN, e.g. `59.99`           |
-| `category`    | string            | no       |                                |
-| `stock`       | integer           | yes      | `0` or more                    |
+| Field | Type | Rule |
+|---|---|---|
+| `id` | string | not empty, unique in the owner's database |
+| `name` | string | not empty |
+| `description` | string | may be empty `""`, never `null` |
+| `price` | number | 0 – 1,000,000, at most 2 decimals |
+| `currency` | string | 3 uppercase letters (Mohamed: `PLN`, Assil: `EUR`) |
+| `stock` | integer | 0 – 1,000,000 |
+| `category` | string | not empty |
+| `updatedAt` | string | ISO-8601 time of the last change |
 
-Extra fields are allowed: the other side ignores them.
+Extra fields are ignored by the other side.
 
 ## Rules
 
 1. Communication only through this REST API. No access to the other app's database.
 2. The consuming app calls the API **from its backend**, with a timeout.
-3. If the API doesn't answer, the consuming app keeps working and shows "partner unavailable".
-4. Field names are lowercase camelCase, exactly as above.
-
-## Quick test
-
-```bash
-curl https://YOUR-APP.onrender.com/api/products
-```
+3. If the API doesn't answer or the JSON is invalid, the consuming app keeps working and shows "partner unavailable".
+4. Administrator tokens are never exchanged; the read endpoint is public.
