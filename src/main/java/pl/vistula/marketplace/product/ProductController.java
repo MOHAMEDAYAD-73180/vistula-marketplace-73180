@@ -38,19 +38,21 @@ public class ProductController {
         this.repository = repository;
     }
 
+    /** Response format agreed with the partner: { "products": [ ... ] } */
     @GetMapping
-    public List<Product> getAll(@RequestParam(required = false) String name) {
-        if (name != null && !name.isBlank()) {
-            return repository.findByNameContainingIgnoreCase(name.trim());
-        }
-        return repository.findAll();
+    public Map<String, List<ProductResponse>> getAll(@RequestParam(required = false) String name) {
+        List<Product> rows = (name != null && !name.isBlank())
+                ? repository.findByNameContainingIgnoreCase(name.trim())
+                : repository.findAll();
+        List<ProductResponse> products = rows.stream().map(ProductResponse::from).toList();
+        return Map.of("products", products);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Product> getOne(@PathVariable Long id) {
+    public ResponseEntity<ProductResponse> getOne(@PathVariable Long id) {
         return repository.findById(id)
-                .map(ResponseEntity::ok)                       // 200 + product
-                .orElse(ResponseEntity.notFound().build());    // 404
+                .map(p -> ResponseEntity.ok(ProductResponse.from(p)))   // 200 + product
+                .orElse(ResponseEntity.notFound().build());             // 404
     }
 
     @PostMapping
@@ -62,7 +64,7 @@ public class ProductController {
         product.setId(null);                 // the database chooses the id
         Product saved = repository.save(product);
         return ResponseEntity.created(URI.create("/api/products/" + saved.getId()))
-                .body(saved);                                                  // 201
+                .body(ProductResponse.from(saved));                            // 201
     }
 
     @PutMapping("/{id}")
@@ -78,7 +80,7 @@ public class ProductController {
                     existing.setPrice(changes.getPrice());
                     existing.setCategory(changes.getCategory());
                     existing.setStock(changes.getStock());
-                    return ResponseEntity.ok(repository.save(existing));      // 200
+                    return ResponseEntity.ok(ProductResponse.from(repository.save(existing))); // 200
                 })
                 .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(Map.of("error", "Product " + id + " not found"))); // 404
@@ -99,7 +101,11 @@ public class ProductController {
         if (p.getName() == null || p.getName().isBlank()) return "name is required";
         if (p.getName().length() > 100) return "name must be at most 100 characters";
         if (p.getPrice() == null || p.getPrice().compareTo(BigDecimal.ZERO) < 0) return "price must be 0 or more";
+        if (p.getPrice().compareTo(new BigDecimal("1000000")) > 0) return "price must be at most 1,000,000";
+        if (p.getPrice().stripTrailingZeros().scale() > 2) return "price can have at most 2 decimal places";
         if (p.getStock() == null || p.getStock() < 0) return "stock must be 0 or more";
+        if (p.getStock() > 1_000_000) return "stock must be at most 1,000,000";
+        if (p.getCategory() != null && p.getCategory().length() > 50) return "category must be at most 50 characters";
         return null;
     }
 }

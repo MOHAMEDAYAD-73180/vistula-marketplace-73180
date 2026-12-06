@@ -5,9 +5,12 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 
 /**
  * A product from OUR OWN store. Stored in OUR OWN database (table "products").
@@ -35,6 +38,17 @@ public class Product {
 
     @Column(nullable = false)
     private Integer stock;
+
+    /** Last time this product was created or changed (set automatically). */
+    @Column(name = "updated_at")
+    private Instant updatedAt;
+
+    /** Runs automatically before INSERT and UPDATE. */
+    @PrePersist
+    @PreUpdate
+    void touch() {
+        updatedAt = Instant.now();
+    }
 
     /** JPA needs an empty constructor. */
     protected Product() {
@@ -65,4 +79,6 @@ public class Product {
 
     public Integer getStock() { return stock; }
     public void setStock(Integer stock) { this.stock = stock; }
+
+    public Instant getUpdatedAt() { return updatedAt; }
 }
