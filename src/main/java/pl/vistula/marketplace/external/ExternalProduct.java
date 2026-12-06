@@ -14,7 +14,9 @@ public record ExternalProduct(
         String name,
         String description,
         BigDecimal price,
+        String currency,
         String category,
-        Integer stock
+        Integer stock,
+        String updatedAt
 ) {
 }
