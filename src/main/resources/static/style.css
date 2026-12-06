@@ -1,0 +1,139 @@
+:root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --text: #1d2433;
+    --muted: #6b7385;
+    --line: #e2e6ee;
+    --local: #1f6feb;      /* blue = our products */
+    --local-bg: #eaf2ff;
+    --external: #c2410c;   /* orange = partner products */
+    --external-bg: #fff1e8;
+    --ok: #15803d;
+    --warn: #b45309;
+    --err: #b91c1c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 32px;
+    background: #111827;
+    color: #fff;
+}
+.topbar h1 { margin: 0; font-size: 24px; }
+.topbar .sub { margin: 4px 0 0; color: #b6bdcc; font-size: 14px; }
+.who { font-size: 14px; color: #b6bdcc; white-space: nowrap; }
+.who strong { color: #fff; }
+
+main {
+    max-width: 1200px;
+    margin: 24px auto;
+    padding: 0 16px;
+    display: grid;
+    gap: 24px;
+}
+
+.panel {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 20px 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+    border-top: 6px solid;
+}
+.panel.local { border-color: var(--local); }
+.panel.external { border-color: var(--external); }
+
+.panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+.panel-head h2 { margin: 6px 0 0; font-size: 20px; }
+.partner-name { color: var(--muted); font-weight: normal; font-size: 16px; }
+
+.tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    padding: 3px 8px;
+    border-radius: 4px;
+}
+.tag-local { background: var(--local-bg); color: var(--local); }
+.tag-external { background: var(--external-bg); color: var(--external); }
+
+input, button {
+    font: inherit;
+    font-size: 14px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+}
+input:focus { outline: 2px solid var(--local); outline-offset: -1px; }
+
+button {
+    cursor: pointer;
+    background: var(--local);
+    border-color: var(--local);
+    color: #fff;
+    font-weight: 600;
+}
+button.secondary { background: #fff; color: var(--text); border-color: var(--line); }
+button.danger { background: #fff; color: var(--err); border-color: #f1c4c4; }
+button.small { padding: 4px 10px; font-size: 13px; }
+
+.panel { min-width: 0; overflow-x: auto; }
+
+.product-form {
+    display: grid;
+    grid-template-columns: 1.2fr 2fr .8fr 1fr .6fr auto auto;
+    gap: 8px;
+}
+.product-form input { width: 100%; min-width: 0; }
+.form-message { min-height: 20px; margin: 8px 0; font-size: 14px; }
+.form-message.ok { color: var(--ok); }
+.form-message.error { color: var(--err); }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.local tbody tr:hover { background: var(--local-bg); }
+.external tbody tr:hover { background: var(--external-bg); }
+.num { text-align: right; white-space: nowrap; }
+.actions { white-space: nowrap; text-align: right; }
+.muted { color: var(--muted); }
+
+.status {
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    border-left: 4px solid;
+}
+.status-loading { background: #f3f4f6; border-color: #9ca3af; }
+.status-ok { background: #ecfdf3; border-color: var(--ok); color: var(--ok); }
+.status-cache { background: #fffbeb; border-color: var(--warn); color: var(--warn); }
+.status-down { background: #fef2f2; border-color: var(--err); color: var(--err); }
+
+footer { text-align: center; color: var(--muted); font-size: 13px; padding: 16px 16px 32px; }
+footer a { color: var(--local); }
+
+@media (max-width: 900px) {
+    .product-form { grid-template-columns: 1fr 1fr; }
+    .product-form #description { grid-column: span 2; }
+    table { font-size: 13px; }
+}

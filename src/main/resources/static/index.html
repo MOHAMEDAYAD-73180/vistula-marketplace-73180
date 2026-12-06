@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vistula Marketplace - Mohamed Ayad 73180</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div>
+        <h1 id="storeName">Mohamed's Tech Store</h1>
+        <p class="sub">Marketplace: our own products + products from an external supplier (via REST API)</p>
+    </div>
+    <div class="who">Student ID <strong id="studentId">73180</strong></div>
+</header>
+
+<main>
+    <!-- ================= OUR PRODUCTS (own database) ================= -->
+    <section class="panel local">
+        <div class="panel-head">
+            <div>
+                <span class="tag tag-local">SOURCE: OUR DATABASE</span>
+                <h2>Our products</h2>
+            </div>
+            <input id="search" type="search" placeholder="Search by name...">
+        </div>
+
+        <form id="productForm" class="product-form" autocomplete="off">
+            <input type="hidden" id="productId">
+            <input id="name" placeholder="Name *" maxlength="100" required>
+            <input id="description" placeholder="Description" maxlength="500">
+            <input id="price" type="number" step="0.01" min="0" placeholder="Price (PLN) *" required>
+            <input id="category" placeholder="Category" maxlength="50">
+            <input id="stock" type="number" min="0" step="1" placeholder="Stock *" required>
+            <button type="submit" id="saveBtn">Add product</button>
+            <button type="button" id="cancelBtn" class="secondary" hidden>Cancel</button>
+        </form>
+        <p id="formMessage" class="form-message" role="status"></p>
+
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Name</th><th>Description</th><th>Category</th><th class="num">Price</th><th class="num">Stock</th><th></th></tr>
+            </thead>
+            <tbody id="localBody">
+            <tr><td colspan="7" class="muted">Loading...</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- ============ EXTERNAL SUPPLIER PRODUCTS (partner REST API) ============ -->
+    <section class="panel external">
+        <div class="panel-head">
+            <div>
+                <span class="tag tag-external">SOURCE: PARTNER REST API</span>
+                <h2>External supplier products <span id="partnerName" class="partner-name"></span></h2>
+            </div>
+            <button type="button" id="refreshExternal" class="secondary">Refresh</button>
+        </div>
+
+        <div id="externalStatus" class="status status-loading">Contacting partner API...</div>
+
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Name</th><th>Description</th><th>Category</th><th class="num">Price</th><th class="num">Stock</th></tr>
+            </thead>
+            <tbody id="externalBody">
+            <tr><td colspan="6" class="muted">Loading...</td></tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+
+<footer>
+    Mohamed Ayad (73180) &middot; Team Project – IT &middot; Vistula University &middot;
+    API: <a href="api/products">/api/products</a> &middot; <a href="api/external-products">/api/external-products</a> &middot; <a href="api/info">/api/info</a>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
